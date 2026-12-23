@@ -65,13 +65,35 @@ def test_invalid_or_ineligible_reading_blocks_preload(reading, key, value):
     assert not can_start_preload(stove)
 
 
+@pytest.mark.parametrize(("generation", "status_phase", "state_phase", "allowed"), [
+    ("M2_PLUS", "off", "off", True),
+    ("M2_PLUS", "off", "cooling-down", False),
+    ("M2_PLUS", "turning-off", "off", False),
+    ("M2_PLUS", None, "off", False),
+    ("M1", "off", "off", False),
+    (None, "off", "off", False),
+])
+def test_power_code_one_requires_confirmed_m2_plus_off_state(
+    generation, status_phase, state_phase, allowed
+):
+    stove = make_stove()
+    stove.model_generation = SimpleNamespace(name=generation)
+    stove.Status.stato_stufa = 1
+    stove.Status.fase_op = status_phase
+    stove.State.state = state_phase
+    assert can_start_preload(stove) is allowed
+
+
 async def test_start_rechecks_target_stove_before_sending():
     stove = make_stove()
+    stove.model_generation = SimpleNamespace(name="M2_PLUS")
+    stove.Status.stato_stufa = 1
+    stove.Status.fase_op = "off"
     control = AugerPreload(stove, PRELOAD_COMMAND)
     assert control.can_press(True)
 
     def refresh():
-        stove.State.state = "cooling-down"
+        stove.Status.fase_op = "turning-off"
 
     stove.refresh.side_effect = refresh
     with pytest.raises(ServiceValidationError, match="auger_start_blocked"):
@@ -159,6 +181,9 @@ async def test_controls_require_stove_opt_in_and_follow_loading_state(hass):
     assert not hass.states.async_entity_ids("button")
 
     flow = await hass.config_entries.options.async_init(entry.entry_id)
+    stove.model_generation = SimpleNamespace(name="M2_PLUS")
+    stove.Status.stato_stufa = 1
+    stove.Status.fase_op = "off"
     await hass.config_entries.options.async_configure(
         flow["flow_id"], {"advanced": False, CONF_AUGER_PRELOAD: [stove.UniqueCode]}
     )

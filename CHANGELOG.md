@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Fix the unavailable preload start button on M2+ stoves that report power code 1 after shutting down. Both live readings must explicitly report the off phase for this code.
+
 ## 0.1.4
 
 - Add opt-in buttons to start and stop the stove's feed screw preload on compatible models.

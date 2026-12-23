@@ -73,16 +73,23 @@ def preload_duration(stove):
 def can_start_preload(stove):
     status, state = stove.Status, stove.State
     raw_phase = field_value(status, "fase_op")
+    status_phase = phase(status, "fase_op")
     power_state = field_value(status, "stato_stufa")
+    generation = getattr(getattr(stove, "model_generation", None), "name", None)
+    # M2+ can report 1 both during shutdown and after reaching the off phase.
+    # For that code, require an explicit off phase from Status as well as State.
+    power_off = type(power_state) is int and (
+        power_state == 0
+        or (power_state == 1 and generation == "M2_PLUS" and status_phase in OFF_PHASES)
+    )
     return (
         fresh_snapshot_timestamp(stove) is not None
         and field_value(status, "is_in_error") is False
         and field_value(state, "is_in_error") is False
-        and type(power_state) is int
-        and power_state == 0
+        and power_off
         and phase(state, "state") in OFF_PHASES
         and (raw_phase is None or isinstance(raw_phase, str))
-        and phase(status, "fase_op") in OFF_STATUS_PHASES
+        and status_phase in OFF_STATUS_PHASES
         and is_zero(state, "vel_real_ventola_fumi")
         and is_zero(state, "vel_real_coclea")
         and field_value(status, "com_es_car_coclea") is False
