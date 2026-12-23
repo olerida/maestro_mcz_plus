@@ -71,3 +71,20 @@ def test_snapshot_uses_same_recipe_readings_as_controls():
         Status={"pos_ric_pel": -1, "act": False, "temp_fumi": float("nan")},
     )
     assert snapshot(stove) == {"pos_ric_pel": -1, "potenza_att": 3, "act": False}
+
+
+def test_auger_request_and_duration_are_not_the_operating_phase():
+    from custom_components.maestro_mcz_plus.fields import snapshot
+
+    stove = SimpleNamespace(
+        State={"state": "feed-screw-loading", "com_es_car_coclea": True, "t_car_pel_man": 3},
+        Status=SimpleNamespace(com_es_car_coclea=False, t_car_pel_man=120),
+    )
+    assert snapshot(stove) == {
+        "state": "feed-screw-loading",
+        "com_es_car_coclea": False,
+        "t_car_pel_man": 120,
+    }
+
+    stove.Status = SimpleNamespace(com_es_car_coclea=0, t_car_pel_man=True)
+    assert snapshot(stove) == {"state": "feed-screw-loading"}

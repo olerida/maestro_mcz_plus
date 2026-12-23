@@ -165,6 +165,9 @@
       },
       "temp_puffer": {
         "name": "Temperatura del depósito de inercia"
+      },
+      "t_car_pel_man": {
+        "name": "Duración configurada de precarga del sinfín"
       }
     },
     "binary_sensor": {
@@ -296,6 +299,17 @@
       },
       "act": {
         "name": "Receta Activo habilitada"
+      },
+      "com_es_car_coclea": {
+        "name": "Solicitud de precarga del sinfín"
+      }
+    },
+    "button": {
+      "auger_start": {
+        "name": "Iniciar precarga del sinfín"
+      },
+      "auger_stop": {
+        "name": "Detener precarga del sinfín"
       }
     }
   },
@@ -305,12 +319,28 @@
         "title": "Opciones avanzadas",
         "description": "Activa los controles o usa solo lectura.",
         "data": {
-          "advanced": "Permitir controlar las recetas"
+          "advanced": "Permitir controlar las recetas",
+          "auger_preload": "Mandos de precarga del sinfín"
         },
         "data_description": {
-          "advanced": "Advertencia: el modo normal es de solo lectura. El modo avanzado puede modificar los parámetros de combustión de la estufa y está destinado únicamente a técnicos o personas con conocimientos avanzados."
+          "advanced": "Advertencia: el modo normal es de solo lectura. El modo avanzado puede modificar los parámetros de combustión de la estufa y está destinado únicamente a técnicos o personas con conocimientos avanzados.",
+          "auger_preload": "Selecciona solo las estufas en las que hayas comprobado que se bloquea el inicio remoto mientras funcionan o se enfrían y que se puede detener la precarga desde la app."
         }
       }
+    }
+  },
+  "exceptions": {
+    "auger_refresh_failed": {
+      "message": "No se pudo actualizar el estado de la estufa."
+    },
+    "auger_start_blocked": {
+      "message": "La estufa debe estar completamente apagada y parada, con datos recientes."
+    },
+    "auger_stop_unavailable": {
+      "message": "La estufa no está conectada o no hay una precarga pendiente."
+    },
+    "auger_unconfirmed": {
+      "message": "La estufa no ha confirmado el cambio. Si la precarga sigue en curso, detenla desde el panel."
     }
   }
 }

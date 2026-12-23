@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Add opt-in buttons to start and stop the stove's feed screw preload on compatible models.
+- Report the preload request and configured duration as diagnostics.
+- The Home Assistant controls have been tested with simulated stove responses.
+
 ## 0.1.3
 
 - First GitHub release, with versioned Marketplace and HACS installation.

@@ -52,6 +52,16 @@ The app obtains UUIDs by sensor family in `listConfigurations` (`0x56e2fc`) and 
 
 The integration retains the update interval and values provided by the coordinator. `adaptive_on` belongs to `StateInfoResponse` telemetry. The recipe uses `mod_ada_on` from `StateResponse`.
 
+## Feed screw preload
+
+Maestro+ 5.8.0 contains a feed screw preload screen with labels for activation, duration, and the feed screw loading phase. The [MCZ EGO/STAR M1 manual](https://schoorsteenhandel.nl/media/pdf/ab/32/e7/NL-Gebruiksaanwijzing-Pelletofen-MCZ-STAR-EGO-Air-Maestro-8-10kW-2.pdf#page=34) shows separate ON and OFF choices in the M1 app. The [MCZ EGO/STAR Comfort Air M2 manual](https://www.manualslib.fr/manual/754284/Mcz-Ego-Star-Comfort-Air-10-Up-M2.html?page=11) requires the stove to be off and cold, indicated by a steady white power key. It documents starting the timed cycle and interrupting it from the stove's panel as soon as pellets reach the brazier. Its preload section does not describe cancelling from the M2 app.
+
+A screenshot supplied by the stove owner while the stove was running shows the Android preload screen. It offers **Desactivar** and **Activar**, with the selector and **Guardar** unavailable in that state. The owner reported a 120-second cycle, cancellation from Android while the cycle was running, and rejection of a cloud start while the stove was running or cooling. These observations apply to the owner's stove. The transport mode used for the app cancellation was not recorded.
+
+A saved Air Stove – 2 Fan diagnostic advertises an enabled boolean preload setting. `Status.com_es_car_coclea` is the preload request reported by the stove, and `Status.t_car_pel_man` is the configured duration in seconds (120 in the diagnostic). `State.state` is a separate reading for the operating phase. Maestro MCZ 1.9.0 distinguishes `off`, `cooling-down`, `standby` and `feed-screw-loading`.
+
+The two Home Assistant buttons require explicit opt-in per stove. Start checks a fresh matching Status and State after refreshing the target stove. It requires the firmware's fully off phase, power state zero, no reported alarm, zero actual exhaust and auger speed, and no existing preload request. The commands reuse the recognized boolean preload setting through Maestro MCZ. Confirmation requires newer telemetry from the stove. Maestro MCZ 1.9.0 can retry a write after a timeout, so the appliance's rejection of starts outside the off state remains essential. Start, stop and readback through Home Assistant were tested with simulations.
+
 ## Evidence and scope
 
 - Craft Anything located names and messages in the ELF using `native_strings_find`. Recipes and settings `ev_c432df8bf7c19cecc5b9b8e87b26868a995d0d82122e8b3faa1619135451a88d`, telemetry `ev_07cb7f835dece4acac15aa812ebb55f181dec088c279fc99bd50c535299d1488` and interface `ev_593baa8b632f8657efe1b930e99f35fcdc034416173ab6aa3ab88175564aca3b`.

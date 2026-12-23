@@ -11,7 +11,9 @@ class MaestroExtraSensor(ExtraEntity, SensorEntity):
         self._attr_native_unit_of_measurement = unit
         if device_class == "temperature":
             self._attr_device_class = SensorDeviceClass.TEMPERATURE
-        if unit:
+        if device_class == "duration":
+            self._attr_device_class = SensorDeviceClass.DURATION
+        elif unit:
             self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property

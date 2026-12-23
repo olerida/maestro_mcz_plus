@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryNotReady
 
-from .const import CONF_ADVANCED, CONF_SOURCE_ENTRY_ID, SOURCE_DOMAIN
+from .const import CONF_ADVANCED, CONF_AUGER_PRELOAD, CONF_SOURCE_ENTRY_ID, SOURCE_DOMAIN
 
 READ_PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONTROL_PLATFORMS = [Platform.NUMBER, Platform.SWITCH]
@@ -55,6 +55,8 @@ async def async_setup_entry(hass, entry):
         raise ConfigEntryNotReady("Maestro MCZ source unavailable or unsupported")
     enabled = entry.options.get(CONF_ADVANCED, entry.data.get(CONF_ADVANCED, False))
     platforms = READ_PLATFORMS + CONTROL_PLATFORMS if enabled else READ_PLATFORMS
+    if entry.options.get(CONF_AUGER_PRELOAD):
+        platforms = [*platforms, Platform.BUTTON]
     entry.runtime_data = RuntimeData(
         [(coordinator, stove, asyncio.Lock()) for coordinator, stove in sources],
         platforms,

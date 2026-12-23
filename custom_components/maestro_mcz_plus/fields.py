@@ -21,6 +21,7 @@ CONFIRMED_FIELDS = frozenset({
     "set_amb3", "temp_fumi", "temp_scheda", "vel_real_ventola_fumi",
     "vel_imp_ventola_fumi", "vel_real_coclea", "vel_imp_coclea",
     "temp_caldaia", "temp_bollitore", "temp_puffer",
+    "com_es_car_coclea", "t_car_pel_man",
 })
 # Explicitly reviewed, non-private telemetry from the device inventory.
 ALLOWED_FIELDS = CONFIRMED_FIELDS | frozenset({
@@ -35,7 +36,6 @@ ALLOWED_FIELDS = CONFIRMED_FIELDS | frozenset({
     'battery_capacity',
     'clean_air_in_prog',
     'clean_in_prog',
-    'com_es_car_coclea',
     'cont_fine_pul',
     'crono_enabled',
     'en_sav_m',
@@ -106,7 +106,6 @@ ALLOWED_FIELDS = CONFIRMED_FIELDS | frozenset({
     'stato_stufa',
     'status',
     'status_timestamp',
-    't_car_pel_man',
     't_dur_pul',
     't_int_pul',
     't_power',
@@ -152,6 +151,7 @@ ICONS = {
     "temp_caldaia": "mdi:thermometer", "temp_bollitore": "mdi:thermometer", "temp_puffer": "mdi:thermometer",
     "vel_real_ventola_fumi": "mdi:fan", "vel_imp_ventola_fumi": "mdi:fan",
     "vel_real_coclea": "mdi:screw-lag", "vel_imp_coclea": "mdi:screw-lag",
+    "com_es_car_coclea": "mdi:screw-lag", "t_car_pel_man": "mdi:timer-cog-outline",
 }
 LABELS = {
     "pos_ric_flu": ("Active recipe", None, None),
@@ -194,6 +194,8 @@ LABELS = {
     "vel_imp_ventola_fumi": ("Requested exhaust fan speed", "rpm", None),
     "vel_real_coclea": ("Actual auger speed", "rpm", None),
     "vel_imp_coclea": ("Requested auger speed", "rpm", None),
+    "com_es_car_coclea": ("Auger preload request", None, None),
+    "t_car_pel_man": ("Configured auger preload duration", "s", "duration"),
     "temp_caldaia": ("Boiler temperature", "°C", "temperature"),
     "temp_bollitore": ("Hot water tank temperature", "°C", "temperature"),
     "temp_puffer": ("Buffer tank temperature", "°C", "temperature"),
@@ -246,6 +248,14 @@ def snapshot(stove):
     """Keep recipe sensors consistent with the values shown by the controls."""
     result = values(getattr(stove, "Status", None))
     result.update(values(getattr(stove, "State", None)))
+    # These settings are reported by Status. The actual phase is read from State.
+    status = getattr(stove, "Status", None)
+    for key, expected_type in (("com_es_car_coclea", bool), ("t_car_pel_man", int)):
+        value = field_value(status, key)
+        if type(value) is expected_type and (expected_type is bool or value >= 0):
+            result[key] = value
+        else:
+            result.pop(key, None)
     connected = connection_state(stove)
     if connected is None:
         result.pop("is_connected", None)

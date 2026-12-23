@@ -39,6 +39,14 @@ If you already use **Maestro MCZ Extra Sensors** or **Maestro MCZ Recipes**, thi
 
 Depending on the stove model, entities can include exhaust and board temperatures, operating phase, active power, exhaust fan and auger speeds, and brazier cleaning times. Entities appear as the source integration receives the data. Updates follow Maestro MCZ's interval and may differ from the official app.
 
+If the stove reports them, **Auger preload request** and **Configured auger preload duration** appear as diagnostic entities. The duration is the stove's configured cycle length in seconds. The operating phase shows when the stove is loading the feed screw.
+
+## Feed screw preload
+
+Under **Settings → Devices & services → Maestro MCZ Plus → Configure**, select your stove under **Feed screw preload controls**. Enable this only for a stove you have verified rejects remote preload start commands while running or cooling and accepts early cancellation from the app. The option only lists stoves that advertise the recognized preload command.
+
+**Start feed screw preload** requires a recent report that the stove is fully off, with the exhaust fan and feed screw stopped. The button refreshes the stove again before sending the command. **Stop feed screw preload** is available during loading, including while a start is awaiting confirmation. The stove controls the cycle length. Use the buttons while present, following the instructions in your stove's manual. If Home Assistant cannot confirm a stop, check the panel and stop the cycle there if it is still running.
+
 ## Recipes
 
 Active, Pellet and Adaptive mode values appear when provided by the stove. Reading them is enabled by default. A technician can enable recipe controls under **Settings → Devices & services → Maestro MCZ Plus → Configure**. Controls are offered only for recognized model and parameter combinations. Numeric values change in steps of one within the limits provided by the model.
