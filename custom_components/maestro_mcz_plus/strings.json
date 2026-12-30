@@ -16,10 +16,11 @@
     },
     "abort": {
       "no_source": "No accounts are available or they are already configured.",
-      "already_configured": "This account is already configured."
+      "already_configured": "This account is already configured.",
+      "unsupported_source_version": "Install a stable version of Maestro MCZ from the 1.9.x or 2.0.x series."
     },
     "error": {
-      "source_unavailable": "The account is unavailable or this version is unsupported."
+      "source_unavailable": "The Maestro MCZ account is unavailable."
     }
   },
   "entity": {
@@ -330,6 +331,9 @@
     }
   },
   "exceptions": {
+    "unsupported_source_version": {
+      "message": "Install a stable version of Maestro MCZ from the 1.9.x or 2.0.x series."
+    },
     "auger_refresh_failed": {
       "message": "Could not refresh the stove state."
     },

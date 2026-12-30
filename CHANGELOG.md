@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Support Maestro MCZ 2.0.x with Home Assistant 2026.11.0 or later. Stable 1.9.x releases remain supported for Cloud.
+- Update existing Plus entities from Maestro MCZ's live Cloud or Bluetooth readings. Keep their registry IDs and avoid creating new duplicates of native readings.
+- Keep recipe readings, advanced recipe controls and feed screw preload controls available on an active Cloud connection for compatible models.
+- Preserve compatible local readings in BLE mode and during failover. Cloud-only fields become unavailable while BLE is active and resume when Cloud publishes readings again.
+
 ## 0.1.5
 
 - Fix the unavailable preload start button on M2+ stoves that report power code 1 after shutting down. Both live readings must explicitly report the off phase for this code.

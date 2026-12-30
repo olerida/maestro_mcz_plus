@@ -1,18 +1,12 @@
 """Recipe adjustment numbers."""
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.exceptions import HomeAssistantError
-from .recipe_entity import RecipeEntity
-from .recipes import discover_controls, read_value
+from .recipe_entity import RecipeEntity, setup_recipe_entities
+from .recipes import read_value
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    entities = []
-    for coordinator, stove, lock in entry.runtime_data.sources:
-        commands = discover_controls(stove)
-        for key in ("pellet", "active_value"):
-            if key in commands:
-                entities.append(RecipeNumber(coordinator, stove, lock, commands, key))
-    async_add_entities(entities)
+    setup_recipe_entities(entry, async_add_entities, RecipeNumber, ("pellet", "active_value"))
 
 
 class RecipeNumber(RecipeEntity, NumberEntity):

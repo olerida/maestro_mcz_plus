@@ -16,7 +16,7 @@ trap 'rm -rf "$staging"' EXIT
 "$PYTHON" -m compileall -q custom_components preview
 version=$("$PYTHON" -c 'import json; from pathlib import Path; print(json.loads(Path("custom_components/maestro_mcz_plus/manifest.json").read_text())["version"])')
 archive="maestro_mcz_plus-$version.zip"
-zip -qr "$staging/$archive" hacs.json README.md MECHANICS.md LICENSE custom_components/maestro_mcz_plus \
+zip -qr "$staging/$archive" hacs.json README.md CHANGELOG.md MECHANICS.md LICENSE custom_components/maestro_mcz_plus \
     -x '*/__pycache__/*' '*.py[co]' '*/.DS_Store'
 unzip -tq "$staging/$archive"
 

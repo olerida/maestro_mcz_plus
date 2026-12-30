@@ -4,6 +4,7 @@ import asyncio
 from time import monotonic
 
 from homeassistant.components.button import ButtonEntity
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity import EntityCategory
 
@@ -17,6 +18,7 @@ from .auger import (
 )
 from .const import CONF_AUGER_PRELOAD, DOMAIN
 from .entity import MaestroStoveEntity
+from .source import TransportStove
 
 PARALLEL_UPDATES = 0  # Serialize writes per stove so stop can run during readback.
 
@@ -25,11 +27,21 @@ async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the two controls for each stove explicitly enabled by the user."""
     selected = entry.options.get(CONF_AUGER_PRELOAD, [])
     for coordinator, stove, _ in entry.runtime_data.sources:
-        if stove.UniqueCode not in selected or (command := get_preload_command(stove)) is None:
+        if stove.UniqueCode not in selected:
             continue
-        control = AugerPreload(stove, command)
-        control.buttons = [AugerButton(coordinator, control, start) for start in (True, False)]
-        async_add_entities(control.buttons)
+        buttons = []
+
+        @callback
+        def discover(coordinator=coordinator, stove=stove, buttons=buttons):
+            if buttons or (command := get_preload_command(stove)) is None:
+                return
+            control = AugerPreload(stove, command)
+            buttons.extend(AugerButton(coordinator, control, start) for start in (True, False))
+            control.buttons = buttons
+            async_add_entities(buttons)
+
+        entry.async_on_unload(coordinator.async_add_listener(discover))
+        discover()
 
 
 class AugerPreload:
@@ -44,12 +56,16 @@ class AugerPreload:
         self.buttons = []
 
     def can_press(self, start):
-        if getattr(self.stove, "is_connected", None) is not True:
+        if not self.cloud_connected:
             return False
         cycle_possible = self.active_until > monotonic() or is_loading(self.stove)
         if start:
             return not cycle_possible and not self.lock.locked() and can_start_preload(self.stove)
         return cycle_possible
+
+    @property
+    def cloud_connected(self):
+        return getattr(self.stove, "cloud_connected", getattr(self.stove, "is_connected", None)) is True
 
     def _update_buttons(self):
         for button in self.buttons:
@@ -72,7 +88,7 @@ class AugerPreload:
                         translation_domain=DOMAIN, translation_key="auger_refresh_failed"
                     ) from err
                 if (
-                    getattr(self.stove, "is_connected", None) is not True
+                    not self.cloud_connected
                     or self.active_until > monotonic()
                     or not can_start_preload(self.stove)
                 ):
@@ -94,7 +110,28 @@ class AugerPreload:
                 self.active_until = float("inf")
                 self._update_buttons()
             try:
-                await self.stove.activateProgram(self.command.sensor_id, self.command.config_id, start)
+                if isinstance(self.stove, TransportStove):
+                    def validate():
+                        if (
+                            not self.cloud_connected
+                            or get_preload_command(self.stove) != self.command
+                            or (start and not can_start_preload(self.stove))
+                        ):
+                            raise ServiceValidationError(
+                                translation_domain=DOMAIN,
+                                translation_key="auger_start_blocked" if start else "auger_stop_unavailable",
+                            )
+
+                    await self.stove.activateProgram(
+                        self.command.sensor_id, self.command.config_id, start, validate=validate
+                    )
+                else:
+                    await self.stove.activateProgram(self.command.sensor_id, self.command.config_id, start)
+            except ServiceValidationError:
+                if start:
+                    self.active_until = 0
+                    duration = None
+                raise
             except Exception as err:
                 # The request may have reached the appliance despite a transport error.
                 raise HomeAssistantError(

@@ -3,9 +3,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant import config_entries
+from homeassistant import config_entries, loader
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 DOMAIN = "maestro_mcz_plus"
 SOURCE = "maestro_mcz"
@@ -23,6 +23,22 @@ async def test_no_source(hass):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "no_source"
+
+
+@pytest.mark.parametrize(("version", "supported"), [
+    ("1.7.0", False), ("1.9.0", True), ("2.0.0", True),
+    ("2.0.1", True), ("2.0.1-beta.1", False), ("2.1.0", False),
+])
+async def test_source_version(hass, version, supported):
+    add_source(hass)
+    source = await loader.async_get_integration(hass, SOURCE)
+    source.manifest["version"] = version
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    if supported:
+        assert flow["type"] is FlowResultType.FORM
+    else:
+        assert flow["type"] is FlowResultType.ABORT
+        assert flow["reason"] == "unsupported_source_version"
 
 
 async def test_create_entry(hass):

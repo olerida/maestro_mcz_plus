@@ -8,6 +8,10 @@
     "@olerida"
   ],
   "config_flow": true,
+  "connectivity": [
+    "bluetooth",
+    "cloud"
+  ],
   "dependencies": [
     "maestro_mcz"
   ],
@@ -15,5 +19,5 @@
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/olerida/maestro_mcz_plus/issues",
-  "version": "0.1.5"
+  "version": "0.2.0"
 }

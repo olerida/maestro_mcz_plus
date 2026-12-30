@@ -16,10 +16,11 @@
     },
     "abort": {
       "no_source": "No hay cuentas disponibles o ya están añadidas.",
-      "already_configured": "Esta cuenta ya está configurada."
+      "already_configured": "Esta cuenta ya está configurada.",
+      "unsupported_source_version": "Instala una versión estable de Maestro MCZ de la serie 1.9.x o 2.0.x."
     },
     "error": {
-      "source_unavailable": "La cuenta no está disponible o esta versión no es compatible."
+      "source_unavailable": "La cuenta de Maestro MCZ no está disponible."
     }
   },
   "entity": {
@@ -330,6 +331,9 @@
     }
   },
   "exceptions": {
+    "unsupported_source_version": {
+      "message": "Instala una versión estable de Maestro MCZ de la serie 1.9.x o 2.0.x."
+    },
     "auger_refresh_failed": {
       "message": "No se pudo actualizar el estado de la estufa."
     },

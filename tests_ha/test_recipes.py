@@ -83,7 +83,7 @@ async def test_active_write_preserves_other_setting_and_handles_failure(hass, mo
 async def test_advanced_mode_adds_control_platforms(hass):
     from unittest.mock import patch
     from homeassistant.const import Platform
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.maestro_mcz_plus import async_setup_entry
     source = MockConfigEntry(domain="maestro_mcz", entry_id="recipe-source")
     source.add_to_hass(hass)
@@ -102,7 +102,7 @@ async def test_controls_only_for_recognized_and_compatible_metadata(hass):
     coordinator = MagicMock(last_update_success=True)
     coordinator.get_device_info.return_value = {}
     stove = NS(UniqueCode='test', Model=model, ActivateProgramMultipleCommands=AsyncMock(), Status=NS(pos_ric_pel=0, pos_ric_flu=0, act=True, mod_ada_on=False, is_connected=True), State=None)
-    entry = NS(runtime_data=NS(sources=[(coordinator, stove, asyncio.Lock())]))
+    entry = NS(runtime_data=NS(sources=[(coordinator, stove, asyncio.Lock())]), async_on_unload=MagicMock())
     entities = []
     await number.async_setup_entry(hass, entry, entities.extend)
     await switch.async_setup_entry(hass, entry, entities.extend)
@@ -181,7 +181,7 @@ def test_rejects_mixed_model_family_and_invalid_types():
 async def test_source_setup_retry_and_unload(hass):
     from unittest.mock import patch
     from homeassistant.exceptions import ConfigEntryNotReady
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.maestro_mcz_plus import async_setup_entry, async_unload_entry
     source = MockConfigEntry(domain='maestro_mcz', entry_id='retry-source')
     source.add_to_hass(hass)
@@ -201,7 +201,7 @@ async def test_source_setup_retry_and_unload(hass):
 
 async def test_source_layouts_use_each_stove(hass):
     """Support the legacy, per-device and per-account source layouts."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.maestro_mcz_plus import get_sources
 
     source = MockConfigEntry(domain="maestro_mcz", entry_id="source-layouts")
@@ -285,7 +285,7 @@ async def test_options_reload_switches_modes_and_preserves_account(hass):
     from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
     from homeassistant.data_entry_flow import FlowResultType
     from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     source = MockConfigEntry(domain='maestro_mcz', entry_id='source-options')
     source.add_to_hass(hass)

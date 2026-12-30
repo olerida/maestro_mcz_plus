@@ -2,11 +2,14 @@
 import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass
+import re
 
+from homeassistant import loader
 from homeassistant.const import Platform
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 
 from .const import CONF_ADVANCED, CONF_AUGER_PRELOAD, CONF_SOURCE_ENTRY_ID, SOURCE_DOMAIN
+from .source import TransportStove
 
 READ_PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONTROL_PLATFORMS = [Platform.NUMBER, Platform.SWITCH]
@@ -35,6 +38,8 @@ def get_sources(hass, entry_id):
     else:
         stoves = getattr(source, "stoves", None)
         if isinstance(stoves, Mapping):
+            if callable(getattr(source, "cloud_stove", None)):
+                return [(source, TransportStove(source, code)) for code in stoves]
             return [(source, stove) for stove in stoves.values() if stove is not None]
         coordinators = (source,)
     result = []
@@ -49,7 +54,21 @@ def sources_ready(sources):
     return any(getattr(coordinator, "last_update_success", True) for coordinator, _ in sources)
 
 
+async def source_version_supported(hass):
+    """Home Assistant's manifest dependencies carry domains without version ranges."""
+    try:
+        integration = await loader.async_get_integration(hass, SOURCE_DOMAIN)
+    except loader.IntegrationNotFound:
+        return False
+    version = integration.manifest.get("version")
+    return isinstance(version, str) and re.fullmatch(r"(?:1\.9|2\.0)\.\d+", version) is not None
+
+
 async def async_setup_entry(hass, entry):
+    if not await source_version_supported(hass):
+        raise ConfigEntryError(
+            translation_domain=entry.domain, translation_key="unsupported_source_version"
+        )
     sources = get_sources(hass, entry.data[CONF_SOURCE_ENTRY_ID])
     if not sources_ready(sources):
         raise ConfigEntryNotReady("Maestro MCZ source unavailable or unsupported")

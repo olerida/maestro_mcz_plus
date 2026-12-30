@@ -5,6 +5,7 @@ import math
 import re
 
 from .recipes import FIELDS, field_value, read_value
+from .source import TransportStove
 
 # Network identifiers and account/device credentials are not telemetry.
 PRIVATE = re.compile(r"password|passwd|pwd|secret|token|credential|ssid|mac_wifi|(?:^|_)serial|(?:^|_)sn$|unique.?code", re.I)
@@ -248,6 +249,8 @@ def snapshot(stove):
     """Keep recipe sensors consistent with the values shown by the controls."""
     result = values(getattr(stove, "Status", None))
     result.update(values(getattr(stove, "State", None)))
+    if isinstance(stove, TransportStove):
+        result.update(values(stove.ble_readings()))
     # These settings are reported by Status. The actual phase is read from State.
     status = getattr(stove, "Status", None)
     for key, expected_type in (("com_es_car_coclea", bool), ("t_car_pel_man", int)):

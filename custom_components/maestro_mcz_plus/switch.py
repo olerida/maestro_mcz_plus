@@ -1,17 +1,11 @@
 """Recipe switches."""
 from homeassistant.components.switch import SwitchEntity
-from .recipe_entity import RecipeEntity
-from .recipes import discover_controls, read_value
+from .recipe_entity import RecipeEntity, setup_recipe_entities
+from .recipes import read_value
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    entities = []
-    for coordinator, stove, lock in entry.runtime_data.sources:
-        commands = discover_controls(stove)
-        for key in ("adaptive", "active_enabled"):
-            if key in commands:
-                entities.append(RecipeSwitch(coordinator, stove, lock, commands, key))
-    async_add_entities(entities)
+    setup_recipe_entities(entry, async_add_entities, RecipeSwitch, ("adaptive", "active_enabled"))
 
 
 class RecipeSwitch(RecipeEntity, SwitchEntity):

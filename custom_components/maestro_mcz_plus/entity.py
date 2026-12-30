@@ -6,29 +6,38 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import SOURCE_DOMAIN
 from .fields import CONFIRMED_FIELDS, ICONS, LABELS, connection_state, snapshot
+from .source import TransportStove
 
 
 async def setup_sensors(hass, entry, async_add_entities, entity_class, boolean):
     registry = er.async_get(hass)
+    domain = "binary_sensor" if boolean else "sensor"
     for coordinator, stove, _ in entry.runtime_data.sources:
         known = set()
         prefix = f"{stove.UniqueCode}-"
 
         @callback
         def discover(coordinator=coordinator, stove=stove, known=known, prefix=prefix):
-            existing = {item.unique_id[len(prefix):] for item in registry.entities.values()
-                        if item.platform == SOURCE_DOMAIN and item.unique_id.startswith(prefix)}
+            native = {
+                item.unique_id for item in registry.entities.values()
+                if item.platform == SOURCE_DOMAIN and item.unique_id.startswith(prefix)
+            }
+            if isinstance(stove, TransportStove):
+                native.update(f"{prefix}{key}" for key, _ in stove.native_readings())
             new = []
             for key, value in snapshot(stove).items():
-                if key in known or key in existing or isinstance(value, bool) != boolean:
+                if key in known or isinstance(value, bool) != boolean:
+                    continue
+                unique_id = f"{prefix}{key}"
+                if unique_id in native and not registry.async_get_entity_id(domain, entry.domain, unique_id):
                     continue
                 known.add(key)
                 new.append(entity_class(coordinator, stove, key))
             if new:
                 async_add_entities(new)
 
-        discover()
         entry.async_on_unload(coordinator.async_add_listener(discover))
+        discover()
 
 
 class MaestroStoveEntity(CoordinatorEntity):
@@ -50,6 +59,12 @@ class MaestroStoveEntity(CoordinatorEntity):
     @property
     def connected(self):
         return connection_state(self._stove)
+
+    @property
+    def available(self):
+        if isinstance(self._stove, TransportStove):
+            return self._stove.physical is not None
+        return super().available
 
 
 class ExtraEntity(MaestroStoveEntity):

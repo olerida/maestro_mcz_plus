@@ -1,3 +1,10 @@
-# Pins Home Assistant 2026.10.4 to match the verified HAOS installation.
-pytest-homeassistant-custom-component==0.13.375
+# Test against the minimum supported Home Assistant release.
+pytest-homeassistant==2026.11.0
 pytest-cov==7.1.0
+# The Core test fixture still uses habluetooth 9's recover_adapter helper.
+habluetooth>=9,<10
+# Dependencies for importing and exercising Maestro MCZ 2.0's Bluetooth code.
+bleak-retry-connector>=4.7.1
+aiousbwatcher==1.1.2
+serialx==1.15.1
+aiohasupervisor==0.8.1
